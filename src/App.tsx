@@ -7,9 +7,19 @@ import { Faq, Footer } from './components/Outro';
 import { Cursor, Grain, SvgDefs } from './components/Primitives';
 import { Process } from './components/Process';
 import { About, Manifesto, Marquee, Paradox } from './components/Story';
+import { LangProvider, useT } from './lib/i18n';
 import { initLenis, scrollToId } from './lib/scroll';
 
 export default function App() {
+  return (
+    <LangProvider>
+      <Site />
+    </LangProvider>
+  );
+}
+
+function Site() {
+  const t = useT();
   const [loaded, setLoaded] = useState(false);
   const [preselect, setPreselect] = useState<Preselect>(null);
 
@@ -26,7 +36,7 @@ export default function App() {
     <>
       <SvgDefs />
       <a className="skip" href="#flash">
-        본문으로 건너뛰기
+        {t('본문으로 건너뛰기', 'Skip to content')}
       </a>
       <AnimatePresence>{!loaded && <Loader onDone={done} />}</AnimatePresence>
       <Nav />

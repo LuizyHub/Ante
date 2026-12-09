@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FLASH, INSTAGRAM, PLACEMENTS } from '../data/content';
 import { won } from '../lib/hooks';
+import { useLang, useT } from '../lib/i18n';
 import { scrollToId } from '../lib/scroll';
 import { Ink, Label, Reveal } from './Primitives';
 
@@ -62,6 +63,7 @@ function BodyMap({
   red: boolean;
   art: { id: string; ratio: number } | null;
 }) {
+  const t = useT();
   const zone = ZONES[placement];
   const [manual, setManual] = useState<'front' | 'back' | null>(null);
   const [zoom, setZoom] = useState(true);
@@ -82,14 +84,14 @@ function BodyMap({
     <div className="sizer__preview body" aria-hidden>
       <div className="body__tabs">
         <button type="button" className={!zoom ? 'is-on' : ''} onClick={() => setZoom((z) => !z)} tabIndex={-1}>
-          {zoom ? '전신 보기' : '부위 확대'}
+          {zoom ? t('전신 보기', 'Full body') : t('부위 확대', 'Close-up')}
         </button>
         <span className="body__sep" />
         <button type="button" className={view === 'front' ? 'is-on' : ''} onClick={() => setManual('front')} tabIndex={-1}>
-          앞
+          {t('앞', 'Front')}
         </button>
         <button type="button" className={view === 'back' ? 'is-on' : ''} onClick={() => setManual('back')} tabIndex={-1}>
-          뒤
+          {t('뒤', 'Back')}
         </button>
       </div>
       <div className={`body__fig ${close ? 'is-close' : ''}`}>
@@ -139,12 +141,14 @@ function BodyMap({
       <p className={`body__cap ${tooBig ? 'is-warn' : ''}`}>
         {zone ? (
           <>
-            <b>{placement}</b> · {size}cm
+            <b>{t(placement)}</b> · {size}cm
             <br />
-            {tooBig ? `이 부위엔 ${zone.max}cm 정도가 한계예요. 더 크면 옆으로 이어져요.` : zone.note}
+            {tooBig
+              ? t(`이 부위엔 ${zone.max}cm 정도가 한계예요. 더 크면 옆으로 이어져요.`, `About ${zone.max}cm is the limit here. Larger wraps around the sides.`)
+              : t(zone.note)}
           </>
         ) : (
-          '아직 정하지 못해도 괜찮아요. 상담 때 몸에 대보면서 함께 골라요.'
+          t('아직 정하지 못해도 괜찮아요. 상담 때 몸에 대보면서 함께 골라요.', 'No need to decide yet. We’ll try it on your body and choose together at the consultation.')
         )}
       </p>
     </div>
@@ -161,6 +165,8 @@ const KINDS: { k: Kind; t: string; d: string }[] = [
 ];
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const DOW_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SLOTS = ['12:00', '15:00', '18:00'];
 
 const ymd = (d: Date) =>
@@ -180,6 +186,8 @@ const dayState = (d: Date, today: Date): 'past' | 'closed' | 'full' | 'open' => 
 const slotTaken = (date: string, slot: string) => hash(date + slot) % 3 === 0;
 
 export function Booking({ preselect }: { preselect: Preselect }) {
+  const t = useT();
+  const { lang } = useLang();
   const [kind, setKind] = useState<Kind>('flash');
   const [flashId, setFlashId] = useState<string>('f04');
   const [placement, setPlacement] = useState<string>('팔 안쪽');
@@ -249,12 +257,15 @@ export function Booking({ preselect }: { preselect: Preselect }) {
           <Label>Booking — 07</Label>
           <Reveal as="h2" className="display">
             <span id="booking-title">
-              이야기를 <em>들려주세요.</em>
+              {t('이야기를 ', 'Tell me ')}
+              <em>{t('들려주세요.', 'your story.')}</em>
             </span>
           </Reveal>
           <Reveal as="p" className="booking__sub" delay={0.1}>
-            어떤 그림을 원하는지 몰라도 괜찮아요. 지금의 마음, 오래 붙잡고 있던 문장, 혹은 그냥 좋아하는 동물 하나면
-            충분합니다. 보통 2–3일 안에 답장을 드려요.
+            {t(
+              '어떤 그림을 원하는지 몰라도 괜찮아요. 지금의 마음, 오래 붙잡고 있던 문장, 혹은 그냥 좋아하는 동물 하나면 충분합니다. 보통 2–3일 안에 답장을 드려요.',
+              'It’s fine if you don’t know what you want. A feeling right now, a sentence you’ve held onto, or just an animal you like is enough. I usually reply within 2–3 days.',
+            )}
           </Reveal>
         </div>
 
@@ -271,7 +282,7 @@ export function Booking({ preselect }: { preselect: Preselect }) {
               {/* 01 kind */}
               <fieldset className="bstep">
                 <legend>
-                  <span>01</span> 어떤 작업인가요?
+                  <span>01</span> {t('어떤 작업인가요?', 'What kind of piece?')}
                 </legend>
                 <div className="kinds">
                   {KINDS.map((k) => (
@@ -282,8 +293,8 @@ export function Booking({ preselect }: { preselect: Preselect }) {
                       aria-pressed={kind === k.k}
                       onClick={() => setKind(k.k)}
                     >
-                      <strong>{k.t}</strong>
-                      <span>{k.d}</span>
+                      <strong>{t(k.t)}</strong>
+                      <span>{t(k.d)}</span>
                     </button>
                   ))}
                 </div>
@@ -321,9 +332,9 @@ export function Booking({ preselect }: { preselect: Preselect }) {
               {/* 02 placement + size */}
               <fieldset className="bstep">
                 <legend>
-                  <span>02</span> 어디에, 얼마나 크게?
+                  <span>02</span> {t('어디에, 얼마나 크게?', 'Where, and how big?')}
                 </legend>
-                <div className="chips" role="radiogroup" aria-label="부위">
+                <div className="chips" role="radiogroup" aria-label={t('부위', 'Placement')}>
                   {PLACEMENTS.map((p) => (
                     <button
                       type="button"
@@ -333,14 +344,14 @@ export function Booking({ preselect }: { preselect: Preselect }) {
                       className={`chip ${placement === p ? 'is-on' : ''}`}
                       onClick={() => setPlacement(p)}
                     >
-                      {p}
+                      {t(p)}
                     </button>
                   ))}
                 </div>
                 <div className="sizer">
                   <div className="sizer__ctl">
                     <label htmlFor="bk-size">
-                      크기 <strong>{size} cm</strong>
+                      {t('크기', 'Size')} <strong>{size} cm</strong>
                     </label>
                     <input
                       id="bk-size"
@@ -357,12 +368,12 @@ export function Booking({ preselect }: { preselect: Preselect }) {
                       <span>10</span>
                       <span>20 cm</span>
                     </div>
-                    <div className="seg" role="radiogroup" aria-label="색">
+                    <div className="seg" role="radiogroup" aria-label={t('색', 'Color')}>
                       <button type="button" role="radio" aria-checked={!red} onClick={() => setRed(false)}>
-                        <i style={{ background: 'var(--ink)' }} /> 블랙
+                        <i style={{ background: 'var(--ink)' }} /> {t('블랙', 'Black')}
                       </button>
                       <button type="button" role="radio" aria-checked={red} onClick={() => setRed(true)}>
-                        <i style={{ background: 'var(--red)' }} /> 레드 포인트
+                        <i style={{ background: 'var(--red)' }} /> {t('레드 포인트', 'Red accent')}
                       </button>
                     </div>
                   </div>
@@ -378,7 +389,7 @@ export function Booking({ preselect }: { preselect: Preselect }) {
               {/* 03 date */}
               <fieldset className="bstep" id="bk-date">
                 <legend>
-                  <span>03</span> 언제가 좋을까요?
+                  <span>03</span> {t('언제가 좋을까요?', 'When works for you?')}
                 </legend>
                 <Calendar
                   date={date}
@@ -389,28 +400,28 @@ export function Booking({ preselect }: { preselect: Preselect }) {
                   }}
                   onSlot={setSlot}
                 />
-                {errors.date && <p className="err">{errors.date}</p>}
+                {errors.date && <p className="err">{t(errors.date)}</p>}
               </fieldset>
 
               {/* 04 about you */}
               <fieldset className="bstep">
                 <legend>
-                  <span>04</span> 당신에 대해
+                  <span>04</span> {t('당신에 대해', 'About you')}
                 </legend>
                 <div className="fields">
                   <div className={`field ${errors.name ? 'has-err' : ''}`}>
                     <input id="bk-name" value={name} onChange={(e) => setName(e.target.value)} placeholder=" " autoComplete="name" />
-                    <label htmlFor="bk-name">이름</label>
-                    {errors.name && <p className="err">{errors.name}</p>}
+                    <label htmlFor="bk-name">{t('이름', 'Name')}</label>
+                    {errors.name && <p className="err">{t(errors.name)}</p>}
                   </div>
                   <div className={`field ${errors.contact ? 'has-err' : ''}`}>
                     <input id="bk-contact" value={contact} onChange={(e) => setContact(e.target.value)} placeholder=" " />
-                    <label htmlFor="bk-contact">인스타그램 아이디 또는 연락처</label>
-                    {errors.contact && <p className="err">{errors.contact}</p>}
+                    <label htmlFor="bk-contact">{t('인스타그램 아이디 또는 연락처', 'Instagram ID or contact')}</label>
+                    {errors.contact && <p className="err">{t(errors.contact)}</p>}
                   </div>
                   <div className="field field--area">
                     <textarea id="bk-story" rows={4} value={story} onChange={(e) => setStory(e.target.value)} placeholder=" " maxLength={600} />
-                    <label htmlFor="bk-story">새기고 싶은 이야기 (선택)</label>
+                    <label htmlFor="bk-story">{t('새기고 싶은 이야기 (선택)', 'The story you want to carry (optional)')}</label>
                     <span className="field__count">{story.length} / 600</span>
                   </div>
                 </div>
@@ -418,12 +429,14 @@ export function Booking({ preselect }: { preselect: Preselect }) {
 
               <div className="bsummary">
                 <div className="bsummary__est">
-                  <span>예상 금액</span>
+                  <span>{t('예상 금액', 'Estimate')}</span>
                   <strong>
                     {won(Math.round(estimate.lo / 10000) * 10000)} – {won(Math.round(estimate.hi / 10000) * 10000)}
                   </strong>
                   <span>
-                    예상 소요 약 {estimate.h.toFixed(1)}시간 · 예약금 ₩30,000
+                    {lang === 'ko'
+                      ? `예상 소요 약 ${estimate.h.toFixed(1)}시간 · 예약금 ₩30,000`
+                      : `≈ ${estimate.h.toFixed(1)} hrs · ₩30,000 deposit`}
                   </span>
                 </div>
                 <button className="btn btn--red btn--big" type="submit" disabled={state === 'sending'}>
@@ -434,16 +447,28 @@ export function Booking({ preselect }: { preselect: Preselect }) {
                       <i />
                     </span>
                   ) : (
-                    '예약 문의 보내기 →'
+                    t('예약 문의 보내기 →', 'Send booking request →')
                   )}
                 </button>
               </div>
               <p className="bform__note">
-                * 프로토타입 페이지라 실제로 전송되지는 않아요. 진짜 예약은{' '}
-                <a href={INSTAGRAM.url} target="_blank" rel="noreferrer">
-                  인스타그램 DM {INSTAGRAM.handle}
-                </a>
-                으로.
+                {lang === 'ko' ? (
+                  <>
+                    * 프로토타입 페이지라 실제로 전송되지는 않아요. 진짜 예약은{' '}
+                    <a href={INSTAGRAM.url} target="_blank" rel="noreferrer">
+                      인스타그램 DM {INSTAGRAM.handle}
+                    </a>
+                    으로.
+                  </>
+                ) : (
+                  <>
+                    * This is a prototype — nothing is actually sent. For a real booking, DM{' '}
+                    <a href={INSTAGRAM.url} target="_blank" rel="noreferrer">
+                      Instagram {INSTAGRAM.handle}
+                    </a>
+                    .
+                  </>
+                )}
               </p>
             </motion.form>
           ) : (
@@ -468,45 +493,52 @@ export function Booking({ preselect }: { preselect: Preselect }) {
                   <circle cx="80" cy="80" r="74" />
                   <circle cx="80" cy="80" r="44" />
                   <text>
-                    <textPath href="#stamp-c">ANTE · HAND POKE · RECEIVED · 접수 ·</textPath>
+                    <textPath href="#stamp-c">ANTE · HAND POKE · RECEIVED · {t('접수', 'THANKS')} ·</textPath>
                   </text>
                   <text x="80" y="88" textAnchor="middle" className="stamp__mid">
-                    접수
+                    {t('접수', 'SENT')}
                   </text>
                 </svg>
               </motion.div>
               <h3>
-                고마워요, {name}님.
+                {t(`고마워요, ${name}님.`, `Thank you, ${name}.`)}
                 <br />
-                <em>이야기 잘 받았어요.</em>
+                <em>{t('이야기 잘 받았어요.', 'I received your story.')}</em>
               </h3>
               <dl className="specs">
                 <div>
-                  <dt>작업</dt>
-                  <dd>{kind === 'flash' ? `${flash.title} (플래시)` : kind === 'custom' ? '커스텀 도안' : '상담 먼저'}</dd>
+                  <dt>{t('작업', 'Piece')}</dt>
+                  <dd>{kind === 'flash'
+                      ? t(`${flash.title} (플래시)`, `${flash.title} (flash)`)
+                      : kind === 'custom'
+                        ? t('커스텀 도안', 'Custom design')
+                        : t('상담 먼저', 'Consultation first')}</dd>
                 </div>
                 <div>
-                  <dt>부위 / 크기</dt>
+                  <dt>{t('부위 / 크기', 'Placement / size')}</dt>
                   <dd>
-                    {placement} · {size}cm{red ? ' · 레드' : ''}
+                    {t(placement)} · {size}cm{red ? t(' · 레드', ' · red') : ''}
                   </dd>
                 </div>
                 <div>
-                  <dt>희망 일정</dt>
+                  <dt>{t('희망 일정', 'Preferred date')}</dt>
                   <dd>
                     {date?.replaceAll('-', '. ')} {slot}
                   </dd>
                 </div>
                 <div>
-                  <dt>답장 받을 곳</dt>
+                  <dt>{t('답장 받을 곳', 'Reply to')}</dt>
                   <dd>{contact}</dd>
                 </div>
               </dl>
               <p className="bdone__note">
-                2–3일 안에 {contact}로 연락드릴게요. (프로토타입이라 실제로 전송되진 않았어요.)
+                {t(
+                  `2–3일 안에 ${contact}로 연락드릴게요. (프로토타입이라 실제로 전송되진 않았어요.)`,
+                  `I’ll reach out at ${contact} within 2–3 days. (This is a prototype, so nothing was actually sent.)`,
+                )}
               </p>
               <button className="btn btn--ghost" onClick={reset}>
-                다시 작성하기
+                {t('다시 작성하기', 'Start over')}
               </button>
             </motion.div>
           )}
@@ -527,10 +559,12 @@ function Calendar({
   onDate: (d: string) => void;
   onSlot: (s: string) => void;
 }) {
+  const t = useT();
+  const { lang } = useLang();
   const today = useMemo(() => {
-    const t = new Date();
-    t.setHours(0, 0, 0, 0);
-    return t;
+    const d0 = new Date();
+    d0.setHours(0, 0, 0, 0);
+    return d0;
   }, []);
   const [offset, setOffset] = useState(0);
   const month = new Date(today.getFullYear(), today.getMonth() + offset, 1);
@@ -545,18 +579,18 @@ function Calendar({
     <div className="cal">
       <div className="cal__month">
         <div className="cal__head">
-          <button type="button" onClick={() => setOffset((o) => Math.max(0, o - 1))} disabled={offset === 0} aria-label="이전 달">
+          <button type="button" onClick={() => setOffset((o) => Math.max(0, o - 1))} disabled={offset === 0} aria-label={t('이전 달', 'Previous month')}>
             ←
           </button>
           <strong>
             {month.getFullYear()}. {String(month.getMonth() + 1).padStart(2, '0')}
           </strong>
-          <button type="button" onClick={() => setOffset((o) => Math.min(2, o + 1))} disabled={offset === 2} aria-label="다음 달">
+          <button type="button" onClick={() => setOffset((o) => Math.min(2, o + 1))} disabled={offset === 2} aria-label={t('다음 달', 'Next month')}>
             →
           </button>
         </div>
         <div className="cal__grid" role="grid">
-          {DOW.map((d) => (
+          {(lang === 'ko' ? DOW : DOW_EN).map((d) => (
             <span key={d} className="cal__dow">
               {d}
             </span>
@@ -572,7 +606,11 @@ function Calendar({
                 className={`cal__day is-${s} ${date === key ? 'is-on' : ''} ${ymd(today) === key ? 'is-today' : ''}`}
                 disabled={s !== 'open'}
                 onClick={() => onDate(key)}
-                aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일${s === 'open' ? '' : s === 'full' ? ' 예약 마감' : s === 'closed' ? ' 휴무' : ''}`}
+                aria-label={
+                  lang === 'ko'
+                    ? `${d.getMonth() + 1}월 ${d.getDate()}일${s === 'open' ? '' : s === 'full' ? ' 예약 마감' : s === 'closed' ? ' 휴무' : ''}`
+                    : `${MONTHS[d.getMonth()]} ${d.getDate()}${s === 'open' ? '' : s === 'full' ? ' — fully booked' : s === 'closed' ? ' — closed' : ''}`
+                }
                 aria-pressed={date === key}
               >
                 {d.getDate()}
@@ -582,16 +620,20 @@ function Calendar({
         </div>
         <div className="cal__legend">
           <span>
-            <i className="l-open" /> 가능
+            <i className="l-open" /> {t('가능', 'Open')}
           </span>
           <span>
-            <i className="l-full" /> 마감
+            <i className="l-full" /> {t('마감', 'Full')}
           </span>
-          <span>월요일 휴무</span>
+          <span>{t('월요일 휴무', 'Closed Mondays')}</span>
         </div>
       </div>
       <div className="cal__slots">
-        <span className="cal__slots-label">{date ? `${date.slice(5).replace('-', '월 ')}일, 몇 시?` : '날짜를 먼저 골라주세요'}</span>
+        <span className="cal__slots-label">{date
+            ? lang === 'ko'
+              ? `${date.slice(5).replace('-', '월 ')}일, 몇 시?`
+              : `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8))} — what time?`
+            : t('날짜를 먼저 골라주세요', 'Pick a date first')}</span>
         {SLOTS.map((s) => {
           const taken = !date || slotTaken(date, s);
           return (
@@ -604,7 +646,7 @@ function Calendar({
               aria-pressed={slot === s}
             >
               {s}
-              <small>{date ? (taken ? '마감' : '가능') : '—'}</small>
+              <small>{date ? (taken ? t('마감', 'Full') : t('가능', 'Open')) : '—'}</small>
             </button>
           );
         })}

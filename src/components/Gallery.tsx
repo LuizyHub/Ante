@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useIsPresent, useScroll, useSpring, useTransfo
 import { FLASH, WORKS, img, placeholders, type Flash, type Work } from '../data/content';
 import { useMedia, won } from '../lib/hooks';
 import { lockScroll, unlockScroll } from '../lib/scroll';
+import { useLang, useT } from '../lib/i18n';
 import { Ink, Label, Reveal } from './Primitives';
 
 /* ───────────────────────── shared modal shell ───────────────────────── */
@@ -61,6 +62,8 @@ function useSwipe(onPrev: () => void, onNext: () => void) {
 /* ───────────────────────── Flash ───────────────────────── */
 
 export function FlashSection({ onBook }: { onBook: (id: string) => void }) {
+  const t = useT();
+  const { lang } = useLang();
   const [open, setOpen] = useState<number | null>(null);
   return (
     <section className="flash section" id="flash" aria-labelledby="flash-title">
@@ -74,15 +77,24 @@ export function FlashSection({ onBook }: { onBook: (id: string) => void }) {
           </div>
           <Reveal className="flash__intro" delay={0.1}>
             <p>
-              크라프트지 위에 펜으로 그린 도안들. 모든 플래시는 <strong>단 한 사람에게만</strong> 새겨지는 원오프(one-off)
-              작업이에요. 마음에 드는 그림을 눌러 이야기를 읽어보세요.
+              {lang === 'ko' ? (
+                <>
+                  크라프트지 위에 펜으로 그린 도안들. 모든 플래시는 <strong>단 한 사람에게만</strong> 새겨지는 원오프(one-off)
+                  작업이에요. 마음에 드는 그림을 눌러 이야기를 읽어보세요.
+                </>
+              ) : (
+                <>
+                  Designs drawn in pen on kraft paper. Every flash is a one-off, tattooed on <strong>one person only</strong>.
+                  Tap a drawing to read its story.
+                </>
+              )}
             </p>
             <div className="flash__legend">
               <span>
-                <i className="dot dot--on" /> 예약 가능
+                <i className="dot dot--on" /> {t('예약 가능', 'Available')}
               </span>
               <span>
-                <i className="dot" /> 예약 마감
+                <i className="dot" /> {t('예약 마감', 'Reserved')}
               </span>
               <span>Sheet Vol.1 — 2026</span>
             </div>
@@ -92,7 +104,7 @@ export function FlashSection({ onBook }: { onBook: (id: string) => void }) {
         <div className="flash__grid">
           {FLASH.map((f, i) => (
             <Reveal key={f.id} delay={(i % 3) * 0.08} className={`flash__cell flash__cell--${i + 1}`}>
-              <button className="fcard" onClick={() => setOpen(i)} data-cursor="Read" aria-label={`${f.title} — ${f.ko} 자세히 보기`}>
+              <button className="fcard" onClick={() => setOpen(i)} data-cursor="Read" aria-label={lang === 'ko' ? `${f.title} — ${f.ko} 자세히 보기` : `${f.title} — read more`}>
                 <span className="fcard__paper">
                   <span className="fcard__no">No.{f.no}</span>
                   <Ink id={f.id} ratio={f.ratio} className="fcard__ink" />
@@ -103,7 +115,7 @@ export function FlashSection({ onBook }: { onBook: (id: string) => void }) {
                     <i className={`dot ${f.status === 'available' ? 'dot--on' : ''}`} />
                     {f.title}
                   </span>
-                  <span className="fcard__ko">{f.ko}</span>
+                  {lang === 'ko' && <span className="fcard__ko">{f.ko}</span>}
                   <span className="fcard__spec">
                     <span>{f.size}</span>
                     <span>{won(f.price)}</span>
@@ -117,12 +129,17 @@ export function FlashSection({ onBook }: { onBook: (id: string) => void }) {
               <span className="fcard__custom-inner">
                 <Label>Custom</Label>
                 <strong>
-                  당신의 이야기로
+                  {t('당신의 이야기로', 'Drawn new')}
                   <br />
-                  새로 그립니다
+                  {t('새로 그립니다', 'from your story')}
                 </strong>
-                <span>슬픔과 기쁨이 섞인 이야기, 아직 이름 붙이지 못한 감정. 대화에서 시작하는 커스텀 도안.</span>
-                <span className="fcard__arrow">커스텀 문의 →</span>
+                <span>
+                  {t(
+                    '슬픔과 기쁨이 섞인 이야기, 아직 이름 붙이지 못한 감정. 대화에서 시작하는 커스텀 도안.',
+                    'A story mixed with sadness and joy, a feeling you haven’t named yet. A custom design that starts with a conversation.',
+                  )}
+                </span>
+                <span className="fcard__arrow">{t('커스텀 문의 →', 'Ask about custom →')}</span>
               </span>
             </button>
           </Reveal>
@@ -154,6 +171,8 @@ function FlashModal({
   setIndex: (i: number | null) => void;
   onBook: (id: string) => void;
 }) {
+  const t = useT();
+  const { lang } = useLang();
   const f: Flash = FLASH[index];
   const [view, setView] = useState<'ink' | 'paper'>('ink');
   const close = useCallback(() => setIndex(null), [setIndex]);
@@ -167,7 +186,7 @@ function FlashModal({
       className="modal"
       role="dialog"
       aria-modal="true"
-      aria-label={`${f.title} 도안`}
+      aria-label={lang === 'ko' ? `${f.title} 도안` : f.title}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -184,17 +203,17 @@ function FlashModal({
         data-lenis-prevent
         {...swipe}
       >
-        <button className="modal__close" onClick={close} aria-label="닫기">
+        <button className="modal__close" onClick={close} aria-label={t('닫기', 'Close')}>
           ×
         </button>
 
         <div className="fmodal__visual">
-          <div className="fmodal__toggle" role="tablist" aria-label="보기 방식">
+          <div className="fmodal__toggle" role="tablist" aria-label={t('보기 방식', 'View')}>
             <button role="tab" aria-selected={view === 'ink'} onClick={() => setView('ink')}>
               Ink
             </button>
             <button role="tab" aria-selected={view === 'paper'} onClick={() => setView('paper')}>
-              원본 스케치
+              {t('원본 스케치', 'Original sketch')}
             </button>
           </div>
           <AnimatePresence mode="wait">
@@ -213,7 +232,7 @@ function FlashModal({
                   src={img(`flash/${f.id}-paper-1600.webp`)}
                   srcSet={`${img(`flash/${f.id}-paper-800.webp`)} 800w, ${img(`flash/${f.id}-paper-1600.webp`)} 1600w`}
                   sizes="(min-width: 900px) 50vw, 100vw"
-                  alt={`${f.title} 원본 스케치 사진`}
+                  alt={lang === 'ko' ? `${f.title} 원본 스케치 사진` : `${f.title} — photo of the original sketch`}
                   style={{ backgroundImage: `url(${placeholders[`${f.id}-paper`]})` }}
                 />
               )}
@@ -231,43 +250,43 @@ function FlashModal({
             </span>
           </div>
           <h3 className="fmodal__title">{f.title}</h3>
-          <p className="fmodal__ko">{f.ko}</p>
-          <p className="fmodal__story">{f.story}</p>
+          {lang === 'ko' && <p className="fmodal__ko">{f.ko}</p>}
+          <p className="fmodal__story">{t(f.story)}</p>
           <dl className="specs">
             <div>
-              <dt>크기</dt>
+              <dt>{t('크기', 'Size')}</dt>
               <dd>{f.size}</dd>
             </div>
             <div>
-              <dt>소요 시간</dt>
-              <dd>{f.hours}</dd>
+              <dt>{t('소요 시간', 'Time')}</dt>
+              <dd>{t(f.hours)}</dd>
             </div>
             <div>
-              <dt>가격</dt>
+              <dt>{t('가격', 'Price')}</dt>
               <dd>{won(f.price)}</dd>
             </div>
             <div>
-              <dt>키워드</dt>
+              <dt>{t('키워드', 'Keywords')}</dt>
               <dd>{f.tags.join(' · ')}</dd>
             </div>
           </dl>
           {f.status === 'available' ? (
             <button className="btn btn--red" onClick={() => onBook(f.id)}>
-              이 도안으로 예약하기 →
+              {t('이 도안으로 예약하기 →', 'Book this design →')}
             </button>
           ) : (
             <button className="btn btn--ghost" onClick={() => onBook('custom')}>
-              예약 마감 — 비슷한 커스텀 문의하기
+              {t('예약 마감 — 비슷한 커스텀 문의하기', 'Reserved — ask about a similar custom piece')}
             </button>
           )}
           <div className="fmodal__nav">
-            <button onClick={prev} aria-label="이전 도안">
+            <button onClick={prev} aria-label={t('이전 도안', 'Previous design')}>
               ← Prev
             </button>
             <span>
               {index + 1} / {FLASH.length}
             </span>
-            <button onClick={next} aria-label="다음 도안">
+            <button onClick={next} aria-label={t('다음 도안', 'Next design')}>
               Next →
             </button>
           </div>
@@ -280,6 +299,7 @@ function FlashModal({
 /* ───────────────────────── Works ───────────────────────── */
 
 function WorkImage({ w, sizes, eager = false }: { w: Work; sizes: string; eager?: boolean }) {
+  const t = useT();
   const [loaded, setLoaded] = useState(false);
   return (
     <span className="wimg" style={{ backgroundImage: `url(${placeholders[w.id]})` }}>
@@ -287,7 +307,7 @@ function WorkImage({ w, sizes, eager = false }: { w: Work; sizes: string; eager?
         src={img(`work/${w.id}-1080.webp`)}
         srcSet={[640, 1080, 1600].map((s) => `${img(`work/${w.id}-${s}.webp`)} ${s}w`).join(', ')}
         sizes={sizes}
-        alt={`${w.title} — ${w.placement}에 새긴 타투`}
+        alt={t(`${w.title} — ${w.placement}에 새긴 타투`, `${w.title} — tattoo on the ${t(w.placement).toLowerCase()}`)}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         onLoad={() => setLoaded(true)}
@@ -298,9 +318,11 @@ function WorkImage({ w, sizes, eager = false }: { w: Work; sizes: string; eager?
 }
 
 function WorkCard({ w, onOpen }: { w: Work; onOpen: () => void }) {
+  const t = useT();
+  const { lang } = useLang();
   return (
     <article className="wcard">
-      <button className="wcard__img" onClick={onOpen} data-cursor="View" aria-label={`${w.title} 크게 보기`}>
+      <button className="wcard__img" onClick={onOpen} data-cursor="View" aria-label={t(`${w.title} 크게 보기`, `View ${w.title} larger`)}>
         <WorkImage w={w} sizes="(min-width: 900px) 40vh, 90vw" />
         <span className="wcard__tag">{w.note}</span>
       </button>
@@ -308,20 +330,21 @@ function WorkCard({ w, onOpen }: { w: Work; onOpen: () => void }) {
         <span className="wcard__no">{w.no}</span>
         <div>
           <h3>
-            {w.title} <em>{w.ko}</em>
+            {w.title} {lang === 'ko' && <em>{w.ko}</em>}
           </h3>
           <p className="wcard__spec">
-            {w.placement} · {w.duration}
+            {t(w.placement)} · {w.duration}
             {w.color ? ' · Red' : ''}
           </p>
         </div>
       </div>
-      <p className="wcard__cap">{w.caption}</p>
+      <p className="wcard__cap">{t(w.caption)}</p>
     </article>
   );
 }
 
 export function Works() {
+  const t = useT();
   const desktop = useMedia('(min-width: 900px)');
   const [open, setOpen] = useState<number | null>(null);
   const section = useRef<HTMLElement>(null);
@@ -353,7 +376,10 @@ export function Works() {
         Skin
       </h2>
       <p>
-        종이 위의 선이 사람의 몸으로 옮겨간 뒤. 피부의 결과 움직임을 따라, 그림은 조금씩 다른 이야기가 됩니다.
+        {t(
+          '종이 위의 선이 사람의 몸으로 옮겨간 뒤. 피부의 결과 움직임을 따라, 그림은 조금씩 다른 이야기가 됩니다.',
+          'Once the line on paper moves onto a body, it follows the grain and motion of skin — and the drawing becomes a slightly different story.',
+        )}
       </p>
       {desktop && <span className="works__hint">Scroll →</span>}
     </div>
@@ -376,9 +402,9 @@ export function Works() {
             ))}
             <div className="works__end">
               <p>
-                더 많은 작업은
+                {t('더 많은 작업은', 'More work')}
                 <br />
-                인스타그램에서.
+                {t('인스타그램에서.', 'on Instagram.')}
               </p>
             </div>
           </motion.div>
@@ -403,6 +429,8 @@ export function Works() {
 }
 
 function WorkModal({ index, setIndex }: { index: number; setIndex: (i: number | null) => void }) {
+  const t = useT();
+  const { lang } = useLang();
   const w = WORKS[index];
   const close = useCallback(() => setIndex(null), [setIndex]);
   const prev = useCallback(() => setIndex((index - 1 + WORKS.length) % WORKS.length), [index, setIndex]);
@@ -421,7 +449,7 @@ function WorkModal({ index, setIndex }: { index: number; setIndex: (i: number | 
       onClick={close}
       {...swipe}
     >
-      <button className="modal__close modal__close--light" onClick={close} aria-label="닫기">
+      <button className="modal__close modal__close--light" onClick={close} aria-label={t('닫기', 'Close')}>
         ×
       </button>
       <div className="wmodal" onClick={(e) => e.stopPropagation()}>
@@ -442,20 +470,20 @@ function WorkModal({ index, setIndex }: { index: number; setIndex: (i: number | 
             Work {w.no} / 0{WORKS.length}
           </Label>
           <h3>
-            {w.title} <em>{w.ko}</em>
+            {w.title} {lang === 'ko' && <em>{w.ko}</em>}
           </h3>
-          <p>{w.caption}</p>
+          <p>{t(w.caption)}</p>
           <dl className="specs specs--light">
             <div>
-              <dt>부위</dt>
-              <dd>{w.placement}</dd>
+              <dt>{t('부위', 'Placement')}</dt>
+              <dd>{t(w.placement)}</dd>
             </div>
             <div>
-              <dt>시간</dt>
+              <dt>{t('시간', 'Time')}</dt>
               <dd>{w.duration}</dd>
             </div>
             <div>
-              <dt>상태</dt>
+              <dt>{t('상태', 'Status')}</dt>
               <dd>{w.note}</dd>
             </div>
           </dl>

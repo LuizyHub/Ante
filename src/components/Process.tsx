@@ -3,8 +3,11 @@ import { motion, useInView } from 'motion/react';
 import { FLASH, PROCESS, img } from '../data/content';
 import { Label, Reveal } from './Primitives';
 import { useMedia } from '../lib/hooks';
+import { useLang, useT } from '../lib/i18n';
 
 export function Process() {
+  const t = useT();
+  const { lang } = useLang();
   return (
     <section className="process section section--kraft" id="process" aria-labelledby="process-title">
       <div className="wrap">
@@ -16,8 +19,10 @@ export function Process() {
             </span>
           </Reveal>
           <Reveal as="p" className="process__sub" delay={0.1}>
-            기계 없이, 바늘 하나로. 수천 번의 작은 점이 모여 하나의 선이 됩니다. 그래서 핸드포크의 선은 조금 떨리고, 조금
-            느리고, 그만큼 따뜻합니다.
+            {t(
+              '기계 없이, 바늘 하나로. 수천 번의 작은 점이 모여 하나의 선이 됩니다. 그래서 핸드포크의 선은 조금 떨리고, 조금 느리고, 그만큼 따뜻합니다.',
+              'No machine, just one needle. Thousands of small dots gather into a single line — which is why a hand-poke line trembles a little, moves a little slower, and is that much warmer.',
+            )}
           </Reveal>
         </div>
         <ol className="steps">
@@ -25,10 +30,10 @@ export function Process() {
             <Reveal as="div" key={p.no} delay={i * 0.08} className="step">
               <span className="step__no">{p.no}</span>
               <h3>
-                {p.t}
-                <small>{p.en}</small>
+                {lang === 'ko' ? p.t : p.en}
+                {lang === 'ko' && <small>{p.en}</small>}
               </h3>
-              <p>{p.d}</p>
+              <p>{t(p.d)}</p>
             </Reveal>
           ))}
         </ol>
@@ -45,6 +50,7 @@ const RED = '#B8341F';
 const GUIDES = ['f05', 'f02', 'f04'];
 
 function PokePad() {
+  const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const last = useRef<{ x: number; y: number } | null>(null);
@@ -182,15 +188,17 @@ function PokePad() {
   return (
     <div className="poke" ref={wrap}>
       <div className="poke__side">
-        <Label>Try it — 직접 찔러보기</Label>
+        <Label>{t('Try it — 직접 찔러보기', 'Try it')}</Label>
         <h3>
-          한 점씩,
+          {t('한 점씩,', 'One dot')}
           <br />
-          <em>천천히.</em>
+          <em>{t('천천히.', 'at a time.')}</em>
         </h3>
         <p>
-          화면을 손가락이나 마우스로 그어보세요. 기계 대신 손으로 찍은 점이 모여 선이 됩니다. 흐릿한 도안을 따라 그려도
-          좋아요.
+          {t(
+            '화면을 손가락이나 마우스로 그어보세요. 기계 대신 손으로 찍은 점이 모여 선이 됩니다. 흐릿한 도안을 따라 그려도 좋아요.',
+            'Drag a finger or mouse across the screen. Dots placed by hand, not machine, gather into a line. You can also trace the faint design.',
+          )}
         </p>
         <div className="poke__count" aria-live="off">
           <motion.span key={Math.floor(count / 50)} initial={{ y: -4 }} animate={{ y: 0 }}>
@@ -198,9 +206,9 @@ function PokePad() {
           </motion.span>
           <small>pokes</small>
         </div>
-        <p className="poke__note">작은 타투 하나에 보통 3,000 – 8,000번의 점이 들어갑니다.</p>
+        <p className="poke__note">{t('작은 타투 하나에 보통 3,000 – 8,000번의 점이 들어갑니다.', 'A small tattoo usually takes 3,000 – 8,000 dots.')}</p>
         <div className="poke__tools">
-          <div className="seg" role="radiogroup" aria-label="잉크 색">
+          <div className="seg" role="radiogroup" aria-label={t('잉크 색', 'Ink color')}>
             <button role="radio" aria-checked={color === 'ink'} onClick={() => setColor('ink')}>
               <i style={{ background: INK }} /> Black
             </button>
@@ -209,7 +217,7 @@ function PokePad() {
             </button>
           </div>
           <label className="poke__size">
-            <span>점 크기</span>
+            <span>{t('점 크기', 'Dot size')}</span>
             <input
               type="range"
               min={0.8}
@@ -217,7 +225,7 @@ function PokePad() {
               step={0.2}
               value={dia}
               onChange={(e) => setSize(Number(e.target.value))}
-              aria-label="점 크기"
+              aria-label={t('점 크기', 'Dot size')}
               style={{ ['--p' as string]: `${((dia - 0.8) / 5.2) * 100}%` }}
             />
             <output className="poke__px">
@@ -226,13 +234,13 @@ function PokePad() {
             </output>
           </label>
           <button className="chip" onClick={() => setGuide((v) => (v + 1) % (GUIDES.length + 1))}>
-            가이드: {g ? g.title : '없음'}
+            {t('가이드', 'Guide')}: {g ? g.title : t('없음', 'None')}
           </button>
           <button className="chip" onClick={clear}>
-            지우기
+            {t('지우기', 'Clear')}
           </button>
           <button className="chip" onClick={save} disabled={!touched}>
-            저장 ↓
+            {t('저장 ↓', 'Save ↓')}
           </button>
         </div>
       </div>
@@ -253,14 +261,14 @@ function PokePad() {
           onPointerMove={move}
           onPointerUp={up}
           onPointerCancel={up}
-          aria-label="핸드포크 체험 캔버스. 드래그해서 점을 찍을 수 있어요."
+          aria-label={t('핸드포크 체험 캔버스. 드래그해서 점을 찍을 수 있어요.', 'Hand-poke canvas. Drag to place dots.')}
           role="img"
           data-cursor=""
         />
         {!touched && inView && (
           <motion.div className="poke__hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
             <span className="poke__finger" />
-            여기를 그어보세요
+            {t('여기를 그어보세요', 'Draw here')}
           </motion.div>
         )}
       </div>

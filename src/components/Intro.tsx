@@ -10,7 +10,22 @@ import {
 } from 'motion/react';
 import { FLASH, INSTAGRAM } from '../data/content';
 import { lockScroll, scrollToId, unlockScroll } from '../lib/scroll';
+import { useLang, useT } from '../lib/i18n';
 import { Ink, Star } from './Primitives';
+
+export function LangToggle() {
+  const { lang, setLang } = useLang();
+  return (
+    <div className="lang" role="group" aria-label="Language / 언어">
+      <button className={lang === 'ko' ? 'is-on' : ''} aria-pressed={lang === 'ko'} onClick={() => setLang('ko')}>
+        KO
+      </button>
+      <button className={lang === 'en' ? 'is-on' : ''} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
+        EN
+      </button>
+    </div>
+  );
+}
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 
@@ -98,6 +113,8 @@ const LINKS = [
 ];
 
 export function Nav() {
+  const t = useT();
+  const { lang } = useLang();
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -135,22 +152,23 @@ export function Nav() {
         animate={{ y: hidden ? '-110%' : '0%' }}
         transition={{ duration: 0.45, ease: [0.3, 0.7, 0.2, 1] }}
       >
-        <button className="nav__logo" onClick={() => go('top')} aria-label="Ante, 맨 위로">
+        <button className="nav__logo" onClick={() => go('top')} aria-label={t('Ante, 맨 위로', 'Ante, back to top')}>
           Ante<i />
         </button>
-        <nav className="nav__links" aria-label="주요 메뉴">
+        <nav className="nav__links" aria-label={t('주요 메뉴', 'Main menu')}>
           {LINKS.map((l) => (
             <button key={l.id} onClick={() => go(l.id)}>
               {l.label}
             </button>
           ))}
         </nav>
+        <LangToggle />
         <button className="nav__cta" onClick={() => go('booking')}>
-          예약하기
+          {t('예약하기', 'Book now')}
         </button>
         <button
           className="nav__burger"
-          aria-label={open ? '메뉴 닫기' : '메뉴 열기'}
+          aria-label={open ? t('메뉴 닫기', 'Close menu') : t('메뉴 열기', 'Open menu')}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
@@ -179,7 +197,7 @@ export function Nav() {
                   <button onClick={() => go(l.id)}>
                     <small>0{i + 1}</small>
                     {l.label}
-                    <em>{l.ko}</em>
+                    {lang === 'ko' && <em>{l.ko}</em>}
                   </button>
                 </motion.li>
               ))}
@@ -224,6 +242,7 @@ export function Hero({ ready }: { ready: boolean }) {
     return () => window.removeEventListener('pointermove', move);
   }, [mx, my, reduce]);
 
+  const t = useT();
   const hero = FLASH.find((f) => f.id === 'f04')!;
 
   return (
@@ -242,7 +261,7 @@ export function Hero({ ready }: { ready: boolean }) {
         >
           <motion.div style={{ rotate: rot, x: tx, y: ty }}>
             <div className="hero__float">
-              <Ink id={hero.id} ratio={hero.ratio} size={1200} className="boil" label="잠자리 두 마리에 매달려 나는 사람 도안" />
+              <Ink id={hero.id} ratio={hero.ratio} size={1200} className="boil" label={t('잠자리 두 마리에 매달려 나는 사람 도안', 'Drawing of a person carried by two dragonflies')} />
             </div>
           </motion.div>
         </motion.div>
@@ -275,18 +294,18 @@ export function Hero({ ready }: { ready: boolean }) {
         transition={{ duration: 1, delay: 0.8 }}
       >
         <p className="hero__lede">
-          단순한 그림으로,
+          {t('단순한 그림으로,', 'Complex stories,')}
           <br />
-          복잡한 이야기를.
+          {t('복잡한 이야기를.', 'through simple drawings.')}
         </p>
         <Rotator />
-        <button className="badge" onClick={() => scrollToId('flash')} data-cursor="Flash" aria-label="도안 보러 가기">
+        <button className="badge" onClick={() => scrollToId('flash')} data-cursor="Flash" aria-label={t('도안 보러 가기', 'See the flash designs')}>
           <svg viewBox="0 0 120 120" aria-hidden>
             <defs>
               <path id="badge-c" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" />
             </defs>
             <text>
-              <textPath href="#badge-c">POETIC PRIMITIVISM · 시적 원시주의 ·</textPath>
+              <textPath href="#badge-c">{t('POETIC PRIMITIVISM · 시적 원시주의 ·', 'POETIC PRIMITIVISM · HAND-POKE · SEOUL ·')}</textPath>
             </text>
           </svg>
           <span className="badge__arrow">↓</span>
@@ -297,6 +316,8 @@ export function Hero({ ready }: { ready: boolean }) {
 }
 
 function Rotator() {
+  const t = useT();
+  const { lang } = useLang();
   const [i, setI] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setI((v) => (v + 1) % FLASH.length), 3200);
@@ -314,7 +335,7 @@ function Rotator() {
           exit={{ opacity: 0, y: -14, filter: 'blur(6px)' }}
           transition={{ duration: 0.6 }}
         >
-          <em>{p.ko}</em> <span className="rotator__en">{p.title}</span>
+          <em>{t(p.ko)}</em> {lang === 'ko' && <span className="rotator__en">{p.title}</span>}
         </motion.p>
       </AnimatePresence>
     </div>
