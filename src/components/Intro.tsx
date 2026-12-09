@@ -8,7 +8,7 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { FLASH, INSTAGRAM, PARADOXES } from '../data/content';
+import { FLASH, INSTAGRAM } from '../data/content';
 import { lockScroll, scrollToId, unlockScroll } from '../lib/scroll';
 import { Ink, Star } from './Primitives';
 
@@ -299,10 +299,10 @@ export function Hero({ ready }: { ready: boolean }) {
 function Rotator() {
   const [i, setI] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setI((v) => (v + 1) % PARADOXES.length), 3200);
+    const id = setInterval(() => setI((v) => (v + 1) % FLASH.length), 3200);
     return () => clearInterval(id);
   }, []);
-  const p = PARADOXES[i];
+  const p = FLASH[i];
   return (
     <div className="rotator" aria-live="polite">
       <Star className="rotator__star" />
@@ -314,7 +314,7 @@ function Rotator() {
           exit={{ opacity: 0, y: -14, filter: 'blur(6px)' }}
           transition={{ duration: 0.6 }}
         >
-          {p.a} <em>{p.b}</em>
+          <em>{p.ko}</em> <span className="rotator__en">{p.title}</span>
         </motion.p>
       </AnimatePresence>
     </div>

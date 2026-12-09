@@ -765,6 +765,12 @@ em {
   color: var(--ink);
   border-bottom: 1.5px solid var(--red);
 }
+.rotator__en {
+  margin-left: 8px;
+  font-family: var(--f-display);
+  font-style: italic;
+  opacity: 0.6;
+}
 .rotator__star {
   color: var(--red);
   width: 18px;
