@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'motion/react';
 import { FLASH, PROCESS, img } from '../data/content';
 import { Label, Reveal } from './Primitives';
+import { useMedia } from '../lib/hooks';
 
 export function Process() {
   return (
@@ -52,6 +53,12 @@ function PokePad() {
   const [count, setCount] = useState(0);
   const [color, setColor] = useState<'ink' | 'red'>('ink');
   const [guide, setGuide] = useState(0);
+  const isMobile = useMedia('(max-width: 700px)');
+  // dot diameter in px; smaller default on phones
+  const [size, setSize] = useState<number | null>(null);
+  const dia = size ?? (isMobile ? 1.6 : 2.4);
+  const diaRef = useRef(dia);
+  diaRef.current = dia;
   const [touched, setTouched] = useState(false);
   const inView = useInView(wrap, { once: true, margin: '-20%' });
 
@@ -81,26 +88,21 @@ function PokePad() {
   const poke = useCallback(
     (x: number, y: number) => {
       const ctx = canvas.current!.getContext('2d')!;
-      const j = 1.5;
+      const d = diaRef.current;
+      const j = d * 0.35;
       const px = x + (Math.random() - 0.5) * 2 * j;
       const py = y + (Math.random() - 0.5) * 2 * j;
-      const r = 1.1 + Math.random() * 1.1;
+      const r = d / 2;
       ctx.fillStyle = color === 'ink' ? INK : RED;
       // a faint halo: ink spreading into skin
-      ctx.globalAlpha = 0.08;
+      ctx.globalAlpha = 0.07;
       ctx.beginPath();
-      ctx.arc(px, py, r * 2.2, 0, Math.PI * 2);
+      ctx.arc(px, py, r * 1.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 0.6 + Math.random() * 0.4;
+      ctx.globalAlpha = 0.92;
       ctx.beginPath();
       ctx.arc(px, py, r, 0, Math.PI * 2);
       ctx.fill();
-      if (Math.random() < 0.12) {
-        ctx.globalAlpha = 0.5;
-        ctx.beginPath();
-        ctx.arc(px + (Math.random() - 0.5) * 6, py + (Math.random() - 0.5) * 6, 0.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
       ctx.globalAlpha = 1;
       dots.current++;
     },
@@ -137,7 +139,7 @@ function PokePad() {
     const dx = p.x - last.current.x;
     const dy = p.y - last.current.y;
     const d = Math.hypot(dx, dy);
-    const step = 3.4;
+    const step = Math.max(2.2, diaRef.current * 1.5);
     let t = step - carry.current;
     while (t <= d) {
       poke(last.current.x + (dx * t) / d, last.current.y + (dy * t) / d);
@@ -206,6 +208,20 @@ function PokePad() {
               <i style={{ background: RED }} /> Red
             </button>
           </div>
+          <label className="poke__size">
+            <span>점 크기</span>
+            <input
+              type="range"
+              min={0.8}
+              max={6}
+              step={0.2}
+              value={dia}
+              onChange={(e) => setSize(Number(e.target.value))}
+              aria-label="점 크기"
+              style={{ ['--p' as string]: `${((dia - 0.8) / 5.2) * 100}%` }}
+            />
+            <i style={{ width: dia + 2, height: dia + 2 }} />
+          </label>
           <button className="chip" onClick={() => setGuide((v) => (v + 1) % (GUIDES.length + 1))}>
             가이드: {g ? g.title : '없음'}
           </button>

@@ -2147,6 +2147,25 @@ em {
   flex-wrap: wrap;
   gap: 8px;
 }
+.poke__size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.poke__size input {
+  flex: 1;
+  max-width: 200px;
+}
+.poke__size i {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+}
 .poke__paper {
   position: relative;
   min-height: clamp(360px, 44vw, 600px);
