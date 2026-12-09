@@ -5,6 +5,152 @@ import { won } from '../lib/hooks';
 import { scrollToId } from '../lib/scroll';
 import { Ink, Label, Reveal } from './Primitives';
 
+
+/* ───────── body map: coordinates in cm on a 100 × 180 canvas ───────── */
+type Zone = { view: 'front' | 'back'; x: number; y: number; w: number; h: number; max: number; note: string };
+const ZONES: Record<string, Zone> = {
+  쇄골: { view: 'front', x: 41, y: 31, w: 14, h: 4, max: 12, note: '가로로 길게 놓이는 부위' },
+  위팔: { view: 'front', x: 28, y: 46, w: 9, h: 16, max: 15, note: '팔을 감싸며 앞뒤로 이어져요' },
+  '팔 안쪽': { view: 'front', x: 21, y: 66, w: 6, h: 18, max: 15, note: '손바닥 쪽, 평평하고 잘 보여요' },
+  손목: { view: 'front', x: 18, y: 84, w: 5, h: 4, max: 6, note: '아주 작은 도안 위주' },
+  옆구리: { view: 'front', x: 36, y: 70, w: 10, h: 24, max: 20, note: '세로로 긴 도안이 잘 맞아요' },
+  발목: { view: 'front', x: 40, y: 166, w: 7, h: 6, max: 8, note: '작은 도안, 뼈 위는 피해요' },
+  팔뚝: { view: 'back', x: 21, y: 66, w: 8, h: 18, max: 18, note: '팔 바깥쪽, 면적이 넉넉해요' },
+  등: { view: 'back', x: 50, y: 50, w: 30, h: 36, max: 20, note: '가장 넓은 캔버스' },
+  종아리: { view: 'back', x: 41, y: 128, w: 10, h: 24, max: 18, note: '세로로 길게, 걸을 때 움직여요' },
+};
+
+function Silhouette({ back }: { back: boolean }) {
+  const arm = 'M32 33 C27 36 24 44 23 52 L19 74 L15 92 L21 93 L25 76 L30 54 C32 48 34 42 35 38';
+  const leg = 'M37 96 L35 132 L36 168 L33 175 L46 175 L46 168 L48 132 L50 96';
+  return (
+    <g fill="var(--paper)" stroke="var(--ink)" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
+      <g>
+        <path d={leg} />
+        <path d={arm} />
+      </g>
+      <g transform="translate(100 0) scale(-1 1)">
+        <path d={leg} />
+        <path d={arm} />
+      </g>
+      <path d="M32 33 Q50 26 68 33 L64 62 Q62 80 63 96 L37 96 Q38 80 36 62 Z" />
+      <path d="M46 21 L46 28 M54 21 L54 28" />
+      <ellipse cx="50" cy="12" rx="8" ry="10" />
+      {back ? (
+        <g strokeWidth="0.5" opacity="0.7" fill="none">
+          <path d="M50 28 L50 94" strokeDasharray="1.5 2" />
+          <path d="M40 40 Q44 52 50 50 M60 40 Q56 52 50 50" />
+        </g>
+      ) : (
+        <g strokeWidth="0.5" opacity="0.7" fill="none">
+          <path d="M50 29 Q44 29 38 31 M50 29 Q56 29 62 31" />
+          <path d="M50 78 m-1 0 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function BodyMap({
+  placement,
+  size,
+  red,
+  art,
+}: {
+  placement: string;
+  size: number;
+  red: boolean;
+  art: { id: string; ratio: number } | null;
+}) {
+  const zone = ZONES[placement];
+  const [manual, setManual] = useState<'front' | 'back' | null>(null);
+  const [zoom, setZoom] = useState(true);
+  useEffect(() => setManual(null), [placement]);
+  const view = manual ?? zone?.view ?? 'front';
+  const showMark = zone && zone.view === view;
+  const ratio = art ? art.ratio : 1;
+  const tooBig = zone && size > zone.max;
+  // crop window (same 100:180 aspect) so small tattoos stay legible
+  const vw = zoom && zone ? 50 : 100;
+  const vh = vw * 1.8;
+  const vx = zone ? Math.min(100 - vw, Math.max(0, zone.x - vw / 2)) : 0;
+  const vy = zone ? Math.min(180 - vh, Math.max(0, zone.y - vh / 2)) : 0;
+  const cx = zoom && zone ? vx : 0;
+  const cy = zoom && zone ? vy : 0;
+  const cw = zoom && zone ? vw : 100;
+  return (
+    <div className="sizer__preview body" aria-hidden>
+      <div className="body__tabs">
+        <button type="button" className={zoom ? 'is-on' : ''} onClick={() => setZoom((z) => !z)} tabIndex={-1}>
+          {zoom ? '확대 중' : '전신'}
+        </button>
+        <span className="body__sep" />
+        <button type="button" className={view === 'front' ? 'is-on' : ''} onClick={() => setManual('front')} tabIndex={-1}>
+          앞
+        </button>
+        <button type="button" className={view === 'back' ? 'is-on' : ''} onClick={() => setManual('back')} tabIndex={-1}>
+          뒤
+        </button>
+      </div>
+      <div className="body__fig">
+        <motion.svg
+          className="body__svg"
+          initial={false}
+          animate={{ viewBox: `${cx} ${cy} ${cw} ${cw * 1.8}` }}
+          transition={{ type: 'spring', stiffness: 120, damping: 22 }}
+        >
+          <Silhouette back={view === 'back'} />
+          {showMark && (
+            <motion.ellipse
+              key={placement}
+              cx={zone.x}
+              cy={zone.y}
+              rx={zone.w / 2}
+              ry={zone.h / 2}
+              fill="rgba(184,52,31,0.08)"
+              stroke="var(--red)"
+              strokeWidth="0.5"
+              strokeDasharray="1.6 1.6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            />
+          )}
+        </motion.svg>
+        {showMark && (
+          <motion.div
+            className="body__art"
+            key={placement}
+            initial={false}
+            animate={{
+              left: `${((zone.x - cx) / cw) * 100}%`,
+              top: `${((zone.y - cy) / (cw * 1.8)) * 100}%`,
+              width: `${(size / cw) * 100}%`,
+            }}
+            transition={{ type: 'spring', stiffness: 200, damping: 24 }}
+          >
+            {art ? (
+              <Ink id={art.id} ratio={ratio} className={red ? 'ink--red' : ''} />
+            ) : (
+              <span className={`sizer__blob ${red ? 'is-red' : ''}`} />
+            )}
+          </motion.div>
+        )}
+      </div>
+      <p className={`body__cap ${tooBig ? 'is-warn' : ''}`}>
+        {zone ? (
+          <>
+            <b>{placement}</b> · {size}cm
+            <br />
+            {tooBig ? `이 부위엔 ${zone.max}cm 정도가 한계예요. 더 크면 옆으로 이어져요.` : zone.note}
+          </>
+        ) : (
+          '아직 정하지 못해도 괜찮아요. 상담 때 몸에 대보면서 함께 골라요.'
+        )}
+      </p>
+    </div>
+  );
+}
+
 type Kind = 'flash' | 'custom' | 'unsure';
 export type Preselect = { id: string; n: number } | null;
 
@@ -220,25 +366,12 @@ export function Booking({ preselect }: { preselect: Preselect }) {
                       </button>
                     </div>
                   </div>
-                  <div className="sizer__preview" aria-hidden>
-                    <div className="sizer__ruler">
-                      {Array.from({ length: 21 }, (_, i) => (
-                        <i key={i} className={i % 5 === 0 ? 'lg' : ''} />
-                      ))}
-                    </div>
-                    <motion.div
-                      className="sizer__art"
-                      animate={{ width: `${(size / 20) * 100}%` }}
-                      transition={{ type: 'spring', stiffness: 200, damping: 24 }}
-                    >
-                      {kind === 'flash' ? (
-                        <Ink id={flash.id} ratio={flash.ratio} className={red ? 'ink--red' : ''} />
-                      ) : (
-                        <span className={`sizer__blob ${red ? 'is-red' : ''}`} />
-                      )}
-                    </motion.div>
-                    <span className="sizer__cap">실제 비율 미리보기 · 20cm 기준</span>
-                  </div>
+                  <BodyMap
+                    placement={placement}
+                    size={size}
+                    red={red}
+                    art={kind === 'flash' ? { id: flash.id, ratio: flash.ratio } : null}
+                  />
                 </div>
               </fieldset>
 
