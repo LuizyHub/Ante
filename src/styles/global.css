@@ -2160,11 +2160,25 @@ em {
   flex: 1;
   max-width: 200px;
 }
-.poke__size i {
+.poke__px {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-width: 84px;
+  justify-content: flex-end;
+}
+.poke__px i {
   display: block;
   flex: none;
   border-radius: 50%;
   background: var(--ink);
+}
+.poke__px b {
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 4.2ch;
+  text-align: right;
 }
 .poke__paper {
   position: relative;

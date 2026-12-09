@@ -89,7 +89,7 @@ function PokePad() {
     (x: number, y: number) => {
       const ctx = canvas.current!.getContext('2d')!;
       const d = diaRef.current;
-      const j = d * 0.35;
+      const j = d * 0.12;
       const px = x + (Math.random() - 0.5) * 2 * j;
       const py = y + (Math.random() - 0.5) * 2 * j;
       const r = d / 2;
@@ -139,7 +139,7 @@ function PokePad() {
     const dx = p.x - last.current.x;
     const dy = p.y - last.current.y;
     const d = Math.hypot(dx, dy);
-    const step = Math.max(2.2, diaRef.current * 1.5);
+    const step = Math.max(1.76, diaRef.current * 1.2);
     let t = step - carry.current;
     while (t <= d) {
       poke(last.current.x + (dx * t) / d, last.current.y + (dy * t) / d);
@@ -220,7 +220,10 @@ function PokePad() {
               aria-label="점 크기"
               style={{ ['--p' as string]: `${((dia - 0.8) / 5.2) * 100}%` }}
             />
-            <i style={{ width: dia + 2, height: dia + 2 }} />
+            <output className="poke__px">
+              <i style={{ width: dia, height: dia }} />
+              <b>{dia.toFixed(1)}px</b>
+            </output>
           </label>
           <button className="chip" onClick={() => setGuide((v) => (v + 1) % (GUIDES.length + 1))}>
             가이드: {g ? g.title : '없음'}
