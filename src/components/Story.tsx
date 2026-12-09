@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
-import { FLASH, KEYWORDS, LINEAGE, PARADOXES, TRAITS } from '../data/content';
+import { FLASH, KEYWORDS, LINEAGE, MOVEMENTS, TRAITS } from '../data/content';
 import { Ink, Label, Reveal, Star } from './Primitives';
 
 /* ───────────────────────── Manifesto ───────────────────────── */
@@ -67,20 +67,20 @@ export function Paradox() {
     <section className="paradox section section--dark" aria-labelledby="paradox-title">
       <div className="wrap">
         <div className="paradox__head">
-          <Label light>Contradictions — 02</Label>
+          <Label light>Influences — 02</Label>
           <Reveal as="h2" className="display display--light">
             <span id="paradox-title">
-              모순을, <em>한 장면에.</em>
+              여섯 갈래의 <em>뿌리.</em>
             </span>
           </Reveal>
           <Reveal as="p" className="paradox__sub" delay={0.1}>
-            사랑과 고독, 자유와 억압, 행복과 슬픔. 서로 밀어내는 감정들을 하나의 그림 안에 함께 둡니다. 무거운 질문은
-            어린아이 같은 선과 약간의 유머로, 가볍게. <span className="hint">카드를 눌러 뒤집어 보세요.</span>
+            Ante의 단순한 선 뒤에는 오래된 미술의 흐름들이 있습니다. 원시, 순수, 상징, 초현실, 민속, 실존. 여섯 개의
+            사조가 한 장의 도안 안에서 만납니다. <span className="hint">카드를 눌러 뜻을 확인해 보세요.</span>
           </Reveal>
         </div>
         <div className="paradox__grid">
-          {PARADOXES.map((p, i) => (
-            <FlipCard key={i} i={i} {...p} />
+          {MOVEMENTS.map((m, i) => (
+            <FlipCard key={m.en} i={i} {...m} />
           ))}
         </div>
       </div>
@@ -88,28 +88,28 @@ export function Paradox() {
   );
 }
 
-function FlipCard({ a, b, en, i }: { a: string; b: string; en: string[]; i: number }) {
+function FlipCard({ en, ko, mean, i }: { en: string; ko: string; mean: string; i: number }) {
   const [flipped, setFlipped] = useState(false);
   return (
-    <Reveal delay={i * 0.08}>
+    <Reveal delay={(i % 3) * 0.08}>
       <button
         className={`flip ${flipped ? 'is-flipped' : ''}`}
         onClick={() => setFlipped((f) => !f)}
         aria-pressed={flipped}
-        aria-label={`${a} ${b}`}
+        aria-label={`${ko} ${en}`}
         data-cursor="Turn"
       >
         <span className="flip__inner">
           <span className="flip__face flip__front">
-            <small>0{i + 1} / 04</small>
-            <strong>{a}</strong>
-            <span className="flip__en">{en[0]},</span>
+            <small>0{i + 1} / 06</small>
+            <strong>{ko}</strong>
+            <span className="flip__en">{en}</span>
             <span className="flip__turn">↻</span>
           </span>
           <span className="flip__face flip__back">
-            <small>0{i + 1} / 04</small>
-            <strong>{b}</strong>
-            <span className="flip__en">{en[1]}.</span>
+            <small>{en}</small>
+            <strong>{ko}</strong>
+            <span className="flip__mean">{mean}</span>
             <span className="flip__turn">↺</span>
           </span>
         </span>

@@ -908,13 +908,13 @@ em {
 .paradox__grid {
   margin-top: clamp(48px, 7vw, 96px);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 14px;
 }
 .flip {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 4.4;
   perspective: 1200px;
   text-align: left;
 }
@@ -963,6 +963,22 @@ em {
   line-height: 1.2;
   letter-spacing: -0.03em;
 }
+.flip__face small {
+  padding-right: 44px;
+}
+.flip__back strong {
+  margin-top: 14px;
+  font-size: clamp(22px, 2vw, 30px);
+}
+.flip__mean {
+  margin-top: 12px;
+  margin-bottom: auto;
+  font-family: var(--f-ko);
+  font-size: 15px;
+  line-height: 1.75;
+  word-break: keep-all;
+  opacity: 0.92;
+}
 .flip__en {
   margin-top: 8px;
   font-family: var(--f-display);
@@ -999,13 +1015,22 @@ em {
     gap: 10px;
   }
   .flip {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4.2;
   }
   .flip__face {
-    padding: 16px;
+    padding: 14px;
   }
   .flip__face strong {
     font-size: 22px;
+  }
+  .flip__back strong {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+  .flip__mean {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
   }
   .flip__en {
     font-size: 17px;
