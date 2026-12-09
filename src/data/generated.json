@@ -1,0 +1,36 @@
+{
+  "placeholders": {
+    "f01-paper": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JYgCdACPOrbXBi/M8BBHfgAD+011keNfiP8y/D+wz63Tvd+kTM6/SLJjyfr7yh2IJ8CStWbgCXXRHFt3eFAAA",
+    "f02-paper": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQAwCdASoQABUAPu1iqU2ppaQiMAgBMB2JYgCw7BB7v8Md2AD+B2Zlrcpz7FGXkw9XwzKkMwcjXpJzmOtAigP/aumG/5t8odiCfVlp9wXaoV7vCDqoFmp6mbsqA2eIgZD1UAAA",
+    "f03-paper": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACQAwCdASoQABUAPu1iqU2ppaOiMAgBMB2JZACw7B6VOtTV7poAAOIEm6sw0q9W80OQTnoOvBe+JZRK1s4ICEgjLNTtQy5F7ElXdq0+AQzqy1EOR2cwBfNKnU5MPkBKmIRwO3nZsTF1P5an6KpAAAAA",
+    "f04-paper": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASoQABUAPu1iqU2ppaOiMAgBMB2JZACw7CHQ1BZwjwGhwAD+tIb9tw3LIOaA6Kpt1PtFFyOKMpM4oi5FH6+8odiCfVlqIcjJz3Vs0+JThJRC4AAA",
+    "f05-paper": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAwCdASoQABUAPu1iqU2ppaQiMAgBMB2JYgCdABuZ0fVJ/5du8AD+w+F7JNlhtS764z/+4j4LBiBYoUL5w7s87QLO1bH2aXnNvuFB27UHrLwA",
+    "w01": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JaACdMoMYADYNU+WJ05q1DwOAAP6KOONJtgcwrs02W/KzUo/KQ4sEthequmgKrJ19c5s/HV0b4wB1fxjxs+DSqR0TB/uJ0h0ABkGYpkdgqZ2El8qafmeXOgHUIecCxHEXHMeg+SR6CnQAAAA=",
+    "w02": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JaACdAB0hbbiVZ18LCwfOAAD44IUOWdnJWnugwjvHvyHG7bYPAIfnMhLVTluUGBj2AIx5HBi9e5aKRWBJWrNyXe6c4F4lW1RQahDj0yity/ElXkqKiJEdQAA=",
+    "w03": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZACdMoADRiHASocylCujQAD+wze1obzSLpEeBnwpdKEXeZWh7r4MmgnXkdNki/7Ji0JmI76IMKff2FSEtZ6iCyUQUtVxFWAAAA==",
+    "w04": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JagCdMoMYD8AAyzgWVMsgEUyT9wAA9GtG2OIvAxB6HAd5TmRVOYWSl7WO7LZWoUAjJ6+Zbiu3VyUSMepGgX/WV7IWAWHrP+LkJs27xhAT1j2FVaoiYe/WNIG/Bhk4m6lsFa8erECRQonNskAo15j1wpyfkxVPagcnShbWuAA=",
+    "w05": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBACdASoQABUAPu1iqU2ppaOiMAgBMB2JaACdABjsRNEhZwQ70UhOx3gA/uc+kt0H1pmUc2yEzUnWJVZ3cucESyteghiOOdHd21lAPVcFALU5S3NUK4nxHfmETPAZIGcwvWI1Ju1a+SOfx6vfIroUKnuNmh4WOfnOtD/j7yO4AAAA"
+  },
+  "inkSizes": {
+    "f01": {
+      "w": 1602,
+      "h": 1196
+    },
+    "f02": {
+      "w": 1466,
+      "h": 1376
+    },
+    "f03": {
+      "w": 1604,
+      "h": 734
+    },
+    "f04": {
+      "w": 1618,
+      "h": 1579
+    },
+    "f05": {
+      "w": 1545,
+      "h": 2822
+    }
+  }
+}

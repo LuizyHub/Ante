@@ -1,0 +1,481 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { FLASH, INSTAGRAM, PLACEMENTS } from '../data/content';
+import { won } from '../lib/hooks';
+import { scrollToId } from '../lib/scroll';
+import { Ink, Label, Reveal } from './Primitives';
+
+type Kind = 'flash' | 'custom' | 'unsure';
+export type Preselect = { id: string; n: number } | null;
+
+const KINDS: { k: Kind; t: string; d: string }[] = [
+  { k: 'flash', t: '플래시 도안', d: '그려둔 도안 중에서' },
+  { k: 'custom', t: '커스텀', d: '나의 이야기로 새로' },
+  { k: 'unsure', t: '아직 모르겠어요', d: '대화부터 해볼래요' },
+];
+
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const SLOTS = ['12:00', '15:00', '18:00'];
+
+const ymd = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Deterministic fake availability so the calendar looks lived-in. */
+function hash(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0) % 1000;
+}
+const dayState = (d: Date, today: Date): 'past' | 'closed' | 'full' | 'open' => {
+  if (d <= today) return 'past';
+  if (d.getDay() === 1) return 'closed';
+  return hash(ymd(d)) % 4 === 0 ? 'full' : 'open';
+};
+const slotTaken = (date: string, slot: string) => hash(date + slot) % 3 === 0;
+
+export function Booking({ preselect }: { preselect: Preselect }) {
+  const [kind, setKind] = useState<Kind>('flash');
+  const [flashId, setFlashId] = useState<string>('f04');
+  const [placement, setPlacement] = useState<string>('팔 안쪽');
+  const [size, setSize] = useState(7);
+  const [red, setRed] = useState(false);
+  const [date, setDate] = useState<string | null>(null);
+  const [slot, setSlot] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [contact, setContact] = useState('');
+  const [story, setStory] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
+
+  useEffect(() => {
+    if (!preselect) return;
+    if (preselect.id === 'custom') setKind('custom');
+    else {
+      setKind('flash');
+      setFlashId(preselect.id);
+      const f = FLASH.find((x) => x.id === preselect.id);
+      if (f) setSize(parseInt(f.size, 10) || 7);
+    }
+    setState('idle');
+  }, [preselect]);
+
+  const flash = FLASH.find((f) => f.id === flashId)!;
+  const available = FLASH.filter((f) => f.status === 'available');
+
+  const estimate = useMemo(() => {
+    const colorK = red ? 1.15 : 1;
+    if (kind === 'flash') {
+      const base = flash.price * (0.85 + size * 0.025) * colorK;
+      return { lo: base * 0.95, hi: base * 1.1, h: 0.8 + size * 0.15 };
+    }
+    const base = (90000 + size * 11000) * colorK;
+    return { lo: base * 0.9, hi: base * 1.25, h: 0.8 + size * 0.18 };
+  }, [kind, flash, size, red]);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const err: Record<string, string> = {};
+    if (!name.trim()) err.name = '이름을 알려주세요.';
+    if (!contact.trim()) err.contact = '연락받을 인스타그램 아이디나 연락처를 적어주세요.';
+    if (!date || !slot) err.date = '희망 날짜와 시간을 골라주세요.';
+    setErrors(err);
+    if (Object.keys(err).length) {
+      const first = Object.keys(err)[0];
+      document.getElementById(`bk-${first}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    setState('sending');
+    setTimeout(() => setState('done'), 1400);
+  };
+
+  const reset = () => {
+    setState('idle');
+    setDate(null);
+    setSlot(null);
+    setStory('');
+    scrollToId('booking');
+  };
+
+  return (
+    <section className="booking section" id="booking" aria-labelledby="booking-title">
+      <div className="wrap">
+        <div className="booking__head">
+          <Label>Booking — 07</Label>
+          <Reveal as="h2" className="display">
+            <span id="booking-title">
+              이야기를 <em>들려주세요.</em>
+            </span>
+          </Reveal>
+          <Reveal as="p" className="booking__sub" delay={0.1}>
+            어떤 그림을 원하는지 몰라도 괜찮아요. 지금의 마음, 오래 붙잡고 있던 문장, 혹은 그냥 좋아하는 동물 하나면
+            충분합니다. 보통 2–3일 안에 답장을 드려요.
+          </Reveal>
+        </div>
+
+        <AnimatePresence mode="wait">
+          {state !== 'done' ? (
+            <motion.form
+              key="form"
+              className="bform"
+              onSubmit={submit}
+              noValidate
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4 }}
+            >
+              {/* 01 kind */}
+              <fieldset className="bstep">
+                <legend>
+                  <span>01</span> 어떤 작업인가요?
+                </legend>
+                <div className="kinds">
+                  {KINDS.map((k) => (
+                    <button
+                      type="button"
+                      key={k.k}
+                      className={`kind ${kind === k.k ? 'is-on' : ''}`}
+                      aria-pressed={kind === k.k}
+                      onClick={() => setKind(k.k)}
+                    >
+                      <strong>{k.t}</strong>
+                      <span>{k.d}</span>
+                    </button>
+                  ))}
+                </div>
+                <AnimatePresence initial={false}>
+                  {kind === 'flash' && (
+                    <motion.div
+                      className="pick"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.45, ease: [0.2, 0.8, 0.1, 1] }}
+                    >
+                      <div className="pick__row" data-lenis-prevent>
+                        {available.map((f) => (
+                          <button
+                            type="button"
+                            key={f.id}
+                            className={`pick__item ${flashId === f.id ? 'is-on' : ''}`}
+                            onClick={() => setFlashId(f.id)}
+                            aria-pressed={flashId === f.id}
+                            aria-label={f.title}
+                          >
+                            <span className="pick__thumb">
+                              <Ink id={f.id} ratio={f.ratio} />
+                            </span>
+                            <span className="pick__name">{f.title}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </fieldset>
+
+              {/* 02 placement + size */}
+              <fieldset className="bstep">
+                <legend>
+                  <span>02</span> 어디에, 얼마나 크게?
+                </legend>
+                <div className="chips" role="radiogroup" aria-label="부위">
+                  {PLACEMENTS.map((p) => (
+                    <button
+                      type="button"
+                      key={p}
+                      role="radio"
+                      aria-checked={placement === p}
+                      className={`chip ${placement === p ? 'is-on' : ''}`}
+                      onClick={() => setPlacement(p)}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+                <div className="sizer">
+                  <div className="sizer__ctl">
+                    <label htmlFor="bk-size">
+                      크기 <strong>{size} cm</strong>
+                    </label>
+                    <input
+                      id="bk-size"
+                      type="range"
+                      min={3}
+                      max={20}
+                      step={1}
+                      value={size}
+                      onChange={(e) => setSize(Number(e.target.value))}
+                      style={{ ['--p' as string]: `${((size - 3) / 17) * 100}%` }}
+                    />
+                    <div className="sizer__ticks" aria-hidden>
+                      <span>3</span>
+                      <span>10</span>
+                      <span>20 cm</span>
+                    </div>
+                    <div className="seg" role="radiogroup" aria-label="색">
+                      <button type="button" role="radio" aria-checked={!red} onClick={() => setRed(false)}>
+                        <i style={{ background: 'var(--ink)' }} /> 블랙
+                      </button>
+                      <button type="button" role="radio" aria-checked={red} onClick={() => setRed(true)}>
+                        <i style={{ background: 'var(--red)' }} /> 레드 포인트
+                      </button>
+                    </div>
+                  </div>
+                  <div className="sizer__preview" aria-hidden>
+                    <div className="sizer__ruler">
+                      {Array.from({ length: 21 }, (_, i) => (
+                        <i key={i} className={i % 5 === 0 ? 'lg' : ''} />
+                      ))}
+                    </div>
+                    <motion.div
+                      className="sizer__art"
+                      animate={{ width: `${(size / 20) * 100}%` }}
+                      transition={{ type: 'spring', stiffness: 200, damping: 24 }}
+                    >
+                      {kind === 'flash' ? (
+                        <Ink id={flash.id} ratio={flash.ratio} className={red ? 'ink--red' : ''} />
+                      ) : (
+                        <span className={`sizer__blob ${red ? 'is-red' : ''}`} />
+                      )}
+                    </motion.div>
+                    <span className="sizer__cap">실제 비율 미리보기 · 20cm 기준</span>
+                  </div>
+                </div>
+              </fieldset>
+
+              {/* 03 date */}
+              <fieldset className="bstep" id="bk-date">
+                <legend>
+                  <span>03</span> 언제가 좋을까요?
+                </legend>
+                <Calendar
+                  date={date}
+                  slot={slot}
+                  onDate={(d) => {
+                    setDate(d);
+                    setSlot(null);
+                  }}
+                  onSlot={setSlot}
+                />
+                {errors.date && <p className="err">{errors.date}</p>}
+              </fieldset>
+
+              {/* 04 about you */}
+              <fieldset className="bstep">
+                <legend>
+                  <span>04</span> 당신에 대해
+                </legend>
+                <div className="fields">
+                  <div className={`field ${errors.name ? 'has-err' : ''}`}>
+                    <input id="bk-name" value={name} onChange={(e) => setName(e.target.value)} placeholder=" " autoComplete="name" />
+                    <label htmlFor="bk-name">이름</label>
+                    {errors.name && <p className="err">{errors.name}</p>}
+                  </div>
+                  <div className={`field ${errors.contact ? 'has-err' : ''}`}>
+                    <input id="bk-contact" value={contact} onChange={(e) => setContact(e.target.value)} placeholder=" " />
+                    <label htmlFor="bk-contact">인스타그램 아이디 또는 연락처</label>
+                    {errors.contact && <p className="err">{errors.contact}</p>}
+                  </div>
+                  <div className="field field--area">
+                    <textarea id="bk-story" rows={4} value={story} onChange={(e) => setStory(e.target.value)} placeholder=" " maxLength={600} />
+                    <label htmlFor="bk-story">새기고 싶은 이야기 (선택)</label>
+                    <span className="field__count">{story.length} / 600</span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div className="bsummary">
+                <div className="bsummary__est">
+                  <span>예상 금액</span>
+                  <strong>
+                    {won(Math.round(estimate.lo / 10000) * 10000)} – {won(Math.round(estimate.hi / 10000) * 10000)}
+                  </strong>
+                  <span>
+                    예상 소요 약 {estimate.h.toFixed(1)}시간 · 예약금 ₩30,000
+                  </span>
+                </div>
+                <button className="btn btn--red btn--big" type="submit" disabled={state === 'sending'}>
+                  {state === 'sending' ? (
+                    <span className="sending">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  ) : (
+                    '예약 문의 보내기 →'
+                  )}
+                </button>
+              </div>
+              <p className="bform__note">
+                * 프로토타입 페이지라 실제로 전송되지는 않아요. 진짜 예약은{' '}
+                <a href={INSTAGRAM.url} target="_blank" rel="noreferrer">
+                  인스타그램 DM {INSTAGRAM.handle}
+                </a>
+                으로.
+              </p>
+            </motion.form>
+          ) : (
+            <motion.div
+              key="done"
+              className="bdone"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <motion.div
+                className="stamp"
+                initial={{ scale: 2.4, rotate: -30, opacity: 0 }}
+                animate={{ scale: 1, rotate: -12, opacity: 1 }}
+                transition={{ delay: 0.25, type: 'spring', stiffness: 260, damping: 14 }}
+                aria-hidden
+              >
+                <svg viewBox="0 0 160 160">
+                  <defs>
+                    <path id="stamp-c" d="M80 80 m-58 0 a58 58 0 1 1 116 0 a58 58 0 1 1 -116 0" />
+                  </defs>
+                  <circle cx="80" cy="80" r="74" />
+                  <circle cx="80" cy="80" r="44" />
+                  <text>
+                    <textPath href="#stamp-c">ANTE · HAND POKE · RECEIVED · 접수 ·</textPath>
+                  </text>
+                  <text x="80" y="88" textAnchor="middle" className="stamp__mid">
+                    접수
+                  </text>
+                </svg>
+              </motion.div>
+              <h3>
+                고마워요, {name}님.
+                <br />
+                <em>이야기 잘 받았어요.</em>
+              </h3>
+              <dl className="specs">
+                <div>
+                  <dt>작업</dt>
+                  <dd>{kind === 'flash' ? `${flash.title} (플래시)` : kind === 'custom' ? '커스텀 도안' : '상담 먼저'}</dd>
+                </div>
+                <div>
+                  <dt>부위 / 크기</dt>
+                  <dd>
+                    {placement} · {size}cm{red ? ' · 레드' : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt>희망 일정</dt>
+                  <dd>
+                    {date?.replaceAll('-', '. ')} {slot}
+                  </dd>
+                </div>
+                <div>
+                  <dt>답장 받을 곳</dt>
+                  <dd>{contact}</dd>
+                </div>
+              </dl>
+              <p className="bdone__note">
+                2–3일 안에 {contact}로 연락드릴게요. (프로토타입이라 실제로 전송되진 않았어요.)
+              </p>
+              <button className="btn btn--ghost" onClick={reset}>
+                다시 작성하기
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
+
+function Calendar({
+  date,
+  slot,
+  onDate,
+  onSlot,
+}: {
+  date: string | null;
+  slot: string | null;
+  onDate: (d: string) => void;
+  onSlot: (s: string) => void;
+}) {
+  const today = useMemo(() => {
+    const t = new Date();
+    t.setHours(0, 0, 0, 0);
+    return t;
+  }, []);
+  const [offset, setOffset] = useState(0);
+  const month = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const lead = month.getDay();
+  const cells: (Date | null)[] = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: days }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1)),
+  ];
+
+  return (
+    <div className="cal">
+      <div className="cal__month">
+        <div className="cal__head">
+          <button type="button" onClick={() => setOffset((o) => Math.max(0, o - 1))} disabled={offset === 0} aria-label="이전 달">
+            ←
+          </button>
+          <strong>
+            {month.getFullYear()}. {String(month.getMonth() + 1).padStart(2, '0')}
+          </strong>
+          <button type="button" onClick={() => setOffset((o) => Math.min(2, o + 1))} disabled={offset === 2} aria-label="다음 달">
+            →
+          </button>
+        </div>
+        <div className="cal__grid" role="grid">
+          {DOW.map((d) => (
+            <span key={d} className="cal__dow">
+              {d}
+            </span>
+          ))}
+          {cells.map((d, i) => {
+            if (!d) return <span key={`e${i}`} />;
+            const s = dayState(d, today);
+            const key = ymd(d);
+            return (
+              <button
+                type="button"
+                key={key}
+                className={`cal__day is-${s} ${date === key ? 'is-on' : ''} ${ymd(today) === key ? 'is-today' : ''}`}
+                disabled={s !== 'open'}
+                onClick={() => onDate(key)}
+                aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일${s === 'open' ? '' : s === 'full' ? ' 예약 마감' : s === 'closed' ? ' 휴무' : ''}`}
+                aria-pressed={date === key}
+              >
+                {d.getDate()}
+              </button>
+            );
+          })}
+        </div>
+        <div className="cal__legend">
+          <span>
+            <i className="l-open" /> 가능
+          </span>
+          <span>
+            <i className="l-full" /> 마감
+          </span>
+          <span>월요일 휴무</span>
+        </div>
+      </div>
+      <div className="cal__slots">
+        <span className="cal__slots-label">{date ? `${date.slice(5).replace('-', '월 ')}일, 몇 시?` : '날짜를 먼저 골라주세요'}</span>
+        {SLOTS.map((s) => {
+          const taken = !date || slotTaken(date, s);
+          return (
+            <button
+              type="button"
+              key={s}
+              disabled={taken}
+              className={`slot ${slot === s ? 'is-on' : ''}`}
+              onClick={() => onSlot(s)}
+              aria-pressed={slot === s}
+            >
+              {s}
+              <small>{date ? (taken ? '마감' : '가능') : '—'}</small>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
