@@ -7,24 +7,24 @@ import { Ink, Label, Reveal } from './Primitives';
 
 
 /* ───────── body map: coordinates in cm on a 100 × 180 canvas ───────── */
-type Zone = { view: 'front' | 'back'; x: number; y: number; w: number; h: number; max: number; note: string };
+type Zone = { win: number; view: 'front' | 'back'; x: number; y: number; w: number; h: number; max: number; note: string };
 const ZONES: Record<string, Zone> = {
-  쇄골: { view: 'front', x: 41, y: 31, w: 14, h: 4, max: 12, note: '가로로 길게 놓이는 부위' },
-  위팔: { view: 'front', x: 28, y: 46, w: 9, h: 16, max: 15, note: '팔을 감싸며 앞뒤로 이어져요' },
-  '팔 안쪽': { view: 'front', x: 21, y: 66, w: 6, h: 18, max: 15, note: '손바닥 쪽, 평평하고 잘 보여요' },
-  손목: { view: 'front', x: 18, y: 84, w: 5, h: 4, max: 6, note: '아주 작은 도안 위주' },
-  옆구리: { view: 'front', x: 36, y: 70, w: 10, h: 24, max: 20, note: '세로로 긴 도안이 잘 맞아요' },
-  발목: { view: 'front', x: 40, y: 166, w: 7, h: 6, max: 8, note: '작은 도안, 뼈 위는 피해요' },
-  팔뚝: { view: 'back', x: 21, y: 66, w: 8, h: 18, max: 18, note: '팔 바깥쪽, 면적이 넉넉해요' },
-  등: { view: 'back', x: 50, y: 50, w: 30, h: 36, max: 20, note: '가장 넓은 캔버스' },
-  종아리: { view: 'back', x: 41, y: 128, w: 10, h: 24, max: 18, note: '세로로 길게, 걸을 때 움직여요' },
+  쇄골: { win: 44, view: 'front', x: 41, y: 31, w: 14, h: 4, max: 12, note: '가로로 길게 놓이는 부위' },
+  위팔: { win: 32, view: 'front', x: 28, y: 46, w: 9, h: 16, max: 15, note: '팔을 감싸며 앞뒤로 이어져요' },
+  '팔 안쪽': { win: 30, view: 'front', x: 21, y: 66, w: 6, h: 18, max: 15, note: '손바닥 쪽, 평평하고 잘 보여요' },
+  손목: { win: 22, view: 'front', x: 18, y: 84, w: 5, h: 4, max: 6, note: '아주 작은 도안 위주' },
+  옆구리: { win: 46, view: 'front', x: 36, y: 70, w: 10, h: 24, max: 20, note: '세로로 긴 도안이 잘 맞아요' },
+  발목: { win: 24, view: 'front', x: 40, y: 166, w: 7, h: 6, max: 8, note: '작은 도안, 뼈 위는 피해요' },
+  팔뚝: { win: 32, view: 'back', x: 21, y: 66, w: 8, h: 18, max: 18, note: '팔 바깥쪽, 면적이 넉넉해요' },
+  등: { win: 72, view: 'back', x: 50, y: 50, w: 30, h: 36, max: 20, note: '가장 넓은 캔버스' },
+  종아리: { win: 40, view: 'back', x: 41, y: 128, w: 10, h: 24, max: 18, note: '세로로 길게, 걸을 때 움직여요' },
 };
 
-function Silhouette({ back }: { back: boolean }) {
-  const arm = 'M32 33 C27 36 24 44 23 52 L19 74 L15 92 L21 93 L25 76 L30 54 C32 48 34 42 35 38';
+function Silhouette({ back, k }: { back: boolean; k: number }) {
+  const arm = 'M32 33 C27 36 24 44 23 52 L19 74 L15 92 L12.5 100 Q13 107 17 108 Q22 108 22.5 100 L21 93 L25 76 L30 54 C32 48 34 42 35 38';
   const leg = 'M37 96 L35 132 L36 168 L33 175 L46 175 L46 168 L48 132 L50 96';
   return (
-    <g fill="var(--paper)" stroke="var(--ink)" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
+    <g fill="var(--paper)" stroke="var(--ink)" strokeWidth={0.8 * k} strokeLinecap="round" strokeLinejoin="round">
       <g>
         <path d={leg} />
         <path d={arm} />
@@ -37,12 +37,12 @@ function Silhouette({ back }: { back: boolean }) {
       <path d="M46 21 L46 28 M54 21 L54 28" />
       <ellipse cx="50" cy="12" rx="8" ry="10" />
       {back ? (
-        <g strokeWidth="0.5" opacity="0.7" fill="none">
-          <path d="M50 28 L50 94" strokeDasharray="1.5 2" />
+        <g strokeWidth={0.5 * k} opacity="0.7" fill="none">
+          <path d="M50 28 L50 94" strokeDasharray={`${1.5 * k} ${2 * k}`} />
           <path d="M40 40 Q44 52 50 50 M60 40 Q56 52 50 50" />
         </g>
       ) : (
-        <g strokeWidth="0.5" opacity="0.7" fill="none">
+        <g strokeWidth={0.5 * k} opacity="0.7" fill="none">
           <path d="M50 29 Q44 29 38 31 M50 29 Q56 29 62 31" />
           <path d="M50 78 m-1 0 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0" />
         </g>
@@ -70,19 +70,19 @@ function BodyMap({
   const showMark = zone && zone.view === view;
   const ratio = art ? art.ratio : 1;
   const tooBig = zone && size > zone.max;
-  // crop window (same 100:180 aspect) so small tattoos stay legible
-  const vw = zoom && zone ? 50 : 100;
-  const vh = vw * 1.8;
-  const vx = zone ? Math.min(100 - vw, Math.max(0, zone.x - vw / 2)) : 0;
-  const vy = zone ? Math.min(180 - vh, Math.max(0, zone.y - vh / 2)) : 0;
-  const cx = zoom && zone ? vx : 0;
-  const cy = zoom && zone ? vy : 0;
-  const cw = zoom && zone ? vw : 100;
+  // close-up crop: show just the body part so the tattoo reads at true scale
+  const close = zoom && !!zone;
+  const ar = close ? 1.25 : 1.8;
+  const cw = close ? Math.min(100, Math.max(zone.win, size * 2.6)) : 100;
+  const ch = cw * ar;
+  const cx = close ? Math.min(100 - cw, Math.max(0, zone.x - cw / 2)) : 0;
+  const cy = close ? Math.min(180 - ch, Math.max(0, zone.y - ch / 2)) : 0;
+  const k = cw / 100;
   return (
     <div className="sizer__preview body" aria-hidden>
       <div className="body__tabs">
-        <button type="button" className={zoom ? 'is-on' : ''} onClick={() => setZoom((z) => !z)} tabIndex={-1}>
-          {zoom ? '확대 중' : '전신'}
+        <button type="button" className={!zoom ? 'is-on' : ''} onClick={() => setZoom((z) => !z)} tabIndex={-1}>
+          {zoom ? '전신 보기' : '부위 확대'}
         </button>
         <span className="body__sep" />
         <button type="button" className={view === 'front' ? 'is-on' : ''} onClick={() => setManual('front')} tabIndex={-1}>
@@ -92,14 +92,14 @@ function BodyMap({
           뒤
         </button>
       </div>
-      <div className="body__fig">
+      <div className={`body__fig ${close ? 'is-close' : ''}`}>
         <motion.svg
           className="body__svg"
           initial={false}
-          animate={{ viewBox: `${cx} ${cy} ${cw} ${cw * 1.8}` }}
+          animate={{ viewBox: `${cx} ${cy} ${cw} ${ch}` }}
           transition={{ type: 'spring', stiffness: 120, damping: 22 }}
         >
-          <Silhouette back={view === 'back'} />
+          <Silhouette back={view === 'back'} k={k} />
           {showMark && (
             <motion.ellipse
               key={placement}
@@ -109,8 +109,8 @@ function BodyMap({
               ry={zone.h / 2}
               fill="rgba(184,52,31,0.08)"
               stroke="var(--red)"
-              strokeWidth="0.5"
-              strokeDasharray="1.6 1.6"
+              strokeWidth={0.5 * k}
+              strokeDasharray={`${1.6 * k} ${1.6 * k}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             />
@@ -123,7 +123,7 @@ function BodyMap({
             initial={false}
             animate={{
               left: `${((zone.x - cx) / cw) * 100}%`,
-              top: `${((zone.y - cy) / (cw * 1.8)) * 100}%`,
+              top: `${((zone.y - cy) / ch) * 100}%`,
               width: `${(size / cw) * 100}%`,
             }}
             transition={{ type: 'spring', stiffness: 200, damping: 24 }}
